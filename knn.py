@@ -1,11 +1,17 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 if not TYPE_CHECKING:
     from sklearn.datasets import load_iris, make_classification
     from sklearn.model_selection import train_test_split
     from sklearn.neighbors import KNeighborsClassifier
     from sklearn.metrics import accuracy_score
+else:
+    load_iris: Any = None
+    make_classification: Any = None
+    train_test_split: Any = None
+    KNeighborsClassifier: Any = None
+    accuracy_score: Any = None
 
 # --- Part 1: Euclidean Distance on Iris Dataset ---
 
@@ -31,9 +37,7 @@ print(f"Part 1 (Iris, Euclidean) Accuracy: {acc_iris:.3f}")
 # --- Part 2: Manhattan Distance on Grid-like Dataset ---
 
 # 1. Create synthetic dataset (2 features, grid structure)
-X_syn, y_syn = make_classification(n_samples=400, n_features=2, n_redundant=0,
-                                   n_informative=2, n_clusters_per_class=1, n_classes=2,
-                                   random_state=42)
+X_syn, y_syn = make_classification(n_samples=400, n_features=2, n_redundant=0, n_clusters_per_class=1, n_classes=2, random_state=42)
 X_syn = np.round(X_syn, 1)  # Simulate grid
 
 # 2a. Split
@@ -83,21 +87,12 @@ plt.show()
 
 # --- Part 4: Experimenting with K ---
 
-k_values = list(range(1, 20)) #[1, 3, 5, 7, 15]
-print("\nPart 4: Varying k on Grid Dataset (Manhattan):")
-for k in k_values:
-    clf = KNeighborsClassifier(n_neighbors=k, metric='euclidean')
-    clf.fit(X_train_syn, y_train_syn)
-    y_pred = clf.predict(X_test_syn)
-    acc = accuracy_score(y_test_syn, y_pred)
-    print(f"  k={k}: accuracy={acc:.3f}")
-
-# Optional: plot how accuracy varies with k
 accs = []
 for k in range(1, 21):
     clf = KNeighborsClassifier(n_neighbors=k, metric='manhattan')
     clf.fit(X_train_syn, y_train_syn)
     y_pred = clf.predict(X_test_syn)
+    acc = accuracy_score(y_test_syn, y_pred)
     accs.append(acc)
 plt.plot(range(1, 21), accs, marker='o')
 plt.title("Accuracy vs k (Grid Dataset, Manhattan)")
